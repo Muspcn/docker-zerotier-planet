@@ -45,5 +45,5 @@ jobs:
             qisenm/zerotier-planet:latest
             qisenm/zerotier-planet:${{ steps.get_tag.outputs.latest_tag }}
           build-args: |
-            TAG=${{ steps.get_tag.outputs.latest_tag }}
+            TAG=actions
             UI_VERSION=latest
