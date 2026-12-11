@@ -12,16 +12,8 @@ ADD ./patch/mkworld_custom.cpp /app/patch/mkworld_custom.cpp
 # init tool（xz 用于解包 Node）
 RUN set -x\
     && apk update\
-    && apk add --no-cache git python3 npm make g++ linux-headers curl pkgconfig openssl-dev jq build-base gcc cmake go xz \
+    && apk add --no-cache git python3 make g++ linux-headers curl pkgconfig openssl-dev jq build-base gcc cmake go xz \
     && echo "env prepare success!"
-
-# Node 20 (musl)：前端构建与生产服务器需要（fetch / AbortSignal.timeout）
-ARG NODE_VERSION=v20.19.0
-RUN set -x \
-    && curl -fsSL "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64-musl.tar.xz" -o /tmp/node.tar.xz \
-    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
-    && rm -f /tmp/node.tar.xz \
-    && node --version && npm --version
 
 # make zerotier-one（保持原有逻辑）
 RUN set -x\
@@ -86,7 +78,7 @@ ARG NODE_VERSION=v20.19.0
 RUN set -x \
     && apk update \
     && apk add --no-cache curl jq openssl xz \
-    && curl -fsSL "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64-musl.tar.xz" -o /tmp/node.tar.xz \
+    && curl -fsSL "https://unofficial-builds.nodejs.org/download/release/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64-musl.tar.xz" -o /tmp/node.tar.xz \
     && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
     && rm -f /tmp/node.tar.xz \
     && node --version \
