@@ -58,7 +58,8 @@ RUN set -x \
     && rm -f /tmp/zerotier-ui.tar.gz \
     && echo "zerotier-ui ready"
 
-FROM alpine:3.14
+# 运行阶段：用官方 node:20-alpine，避免 alpine 3.14 上手动装 musl-node 的兼容问题
+FROM node:20-alpine
 
 WORKDIR /app
 
@@ -73,14 +74,9 @@ ENV GH_MIRROR="https://mirror.ghproxy.com/"
 ENV FILE_KEY=''
 ENV TZ=Asia/Shanghai
 
-# 运行阶段同样需要 Node 20
-ARG NODE_VERSION=v20.19.0
 RUN set -x \
     && apk update \
-    && apk add --no-cache curl jq openssl tar \
-    && curl -fsSL "https://unofficial-builds.nodejs.org/download/release/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64-musl.tar.gz" -o /tmp/node.tar.gz \
-    && tar -xzf /tmp/node.tar.gz -C /usr/local --strip-components=1 \
-    && rm -f /tmp/node.tar.gz \
+    && apk add --no-cache curl jq openssl \
     && node --version \
     && mkdir -p /app/config
 
