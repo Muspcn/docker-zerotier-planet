@@ -7,15 +7,15 @@ ZEROTIER_PATH="/var/lib/zerotier-one"
 APP_PATH="/app"
 CONFIG_PATH="${APP_PATH}/config"
 BACKUP_PATH="/bak"
-ZTNCUI_PATH="${APP_PATH}/ztncui"
-ZTNCUI_SRC_PATH="${ZTNCUI_PATH}/src"
+UI_PATH="${APP_PATH}/zerotier-ui"
+UI_BACKUP_PATH="${BACKUP_PATH}/zerotier-ui"
 
-# 启动 ZeroTier 和 ztncui
+# 启动 ZeroTier、文件服务与 zerotier-ui
 function start() {
-    echo "Start ztncui and zerotier"
+    echo "Start zerotier and zerotier-ui"
     cd $ZEROTIER_PATH && ./zerotier-one -p$(cat ${CONFIG_PATH}/zerotier-one.port) -d || exit 1
     nohup node ${APP_PATH}/http_server.js &> ${APP_PATH}/server.log & 
-    cd $ZTNCUI_SRC_PATH && npm start || exit 1
+    cd $UI_PATH && exec node server/production.mjs
 }
 
 # 检查文件服务器端口配置文件
@@ -89,37 +89,57 @@ function check_zerotier() {
     fi
 }
 
-# 初始化 ztncui 数据
-function init_ztncui_data() {
-    echo "Initializing ztncui data"
-    cp -r ${BACKUP_PATH}/ztncui/* $ZTNCUI_PATH
+# 初始化 zerotier-ui 数据（对齐 ztncui 的 etc/passwd 与 .env）
+function init_ui_data() {
+    echo "Initializing zerotier-ui data"
+    cp -r ${UI_BACKUP_PATH}/* $UI_PATH/
 
-    echo "Configuring ztncui"
+    echo "Configuring zerotier-ui"
     mkdir -p ${CONFIG_PATH}
     echo "${API_PORT}" > ${CONFIG_PATH}/ztncui.port
-    cd $ZTNCUI_SRC_PATH
-    echo "HTTP_PORT=${API_PORT}" > .env
-    echo 'NODE_ENV=production' >> .env
-    echo 'HTTP_ALL_INTERFACES=true' >> .env
-    echo "ZT_ADDR=localhost:${ZT_PORT}" >> .env
-    cp -v etc/default.passwd etc/passwd
+
+    # 账号文件：从 default.passwd 播种（argon2，与 ztncui 默认账号一致）
+    mkdir -p ${UI_PATH}/etc
+    if [ ! -f "${UI_PATH}/etc/passwd" ]; then
+        cp -v ${UI_PATH}/etc/default.passwd ${UI_PATH}/etc/passwd
+    fi
+
     TOKEN=$(cat ${ZEROTIER_PATH}/authtoken.secret)
-    echo "ZT_TOKEN=$TOKEN" >> .env
-    echo "ztncui configuration successful!"
+    cat > ${UI_PATH}/.env <<EOF
+HTTP_PORT=${API_PORT}
+HTTP_ALL_INTERFACES=true
+NODE_ENV=production
+ZT_ADDR=localhost:${ZT_PORT}
+ZT_TOKEN=${TOKEN}
+EOF
+    chmod 600 ${UI_PATH}/.env
+    echo "zerotier-ui configuration successful!"
 }
 
-# 检查并初始化 ztncui
-function check_ztncui() {
-    mkdir -p $ZTNCUI_PATH
-    if [ "$(ls -A $ZTNCUI_PATH)" ]; then
+# 检查并初始化 zerotier-ui
+function check_ui() {
+    mkdir -p $UI_PATH
+    if [ "$(ls -A $UI_PATH)" ]; then
         echo "${API_PORT}" > ${CONFIG_PATH}/ztncui.port
-        echo "$ZTNCUI_PATH is not empty, starting directly"
+        # 兼容旧卷：已有程序但缺 .env 时补写
+        if [ ! -f "${UI_PATH}/.env" ]; then
+            TOKEN=$(cat ${ZEROTIER_PATH}/authtoken.secret)
+            cat > ${UI_PATH}/.env <<EOF
+HTTP_PORT=${API_PORT}
+HTTP_ALL_INTERFACES=true
+NODE_ENV=production
+ZT_ADDR=localhost:${ZT_PORT}
+ZT_TOKEN=${TOKEN}
+EOF
+            chmod 600 ${UI_PATH}/.env
+        fi
+        echo "$UI_PATH is not empty, starting directly"
     else
-        init_ztncui_data
+        init_ui_data
     fi
 }
 
 check_file_server
 check_zerotier
-check_ztncui
+check_ui
 start

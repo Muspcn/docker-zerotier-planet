@@ -4,9 +4,9 @@ CONTAINER_NAME="myztplanet"
 ZEROTIER_PATH="$(pwd)/data/zerotier"
 CONFIG_PATH="${ZEROTIER_PATH}/config"
 DIST_PATH="${ZEROTIER_PATH}/dist"
-ZTNCUI_PATH="${ZEROTIER_PATH}/ztncui"
-DOCKER_IMAGE_THRID="xubiaolin/zerotier-planet:latest"
-DOCKER_IMAGE_SRC="xubiaolin/zerotier-planet:latest"
+UI_PATH="${ZEROTIER_PATH}/zerotier-ui"
+DOCKER_IMAGE_THRID="muspcn/zerotier-planet:latest"
+DOCKER_IMAGE_SRC="muspcn/zerotier-planet:latest"
 DOCKER_IMAGE=$DOCKER_IMAGE_THRID
 print_message() {
     local message=$1
@@ -141,7 +141,7 @@ install() {
 
     docker rm -f ${CONTAINER_NAME} || true
     rm -rf ${ZEROTIER_PATH}
-    mkdir -p "${DIST_PATH}" "${ZTNCUI_PATH}" "${ZEROTIER_PATH}/one" "${CONFIG_PATH}"
+    mkdir -p "${DIST_PATH}" "${UI_PATH}" "${ZEROTIER_PATH}/one" "${CONFIG_PATH}"
 
     ZT_PORT=$(read_port "请输入zerotier-planet要使用的端口号，例如9994: ")
     API_PORT=$(read_port "请输入zerotier-planet的API端口号，例如3443: ")
@@ -180,7 +180,7 @@ install() {
         -e API_PORT=${API_PORT} \
         -e FILE_SERVER_PORT=${FILE_PORT} \
         -v ${DIST_PATH}:/app/dist \
-        -v ${ZTNCUI_PATH}:/app/ztncui \
+        -v ${UI_PATH}:/app/zerotier-ui \
         -v ${ZEROTIER_PATH}/one:/var/lib/zerotier-one \
         -v ${CONFIG_PATH}:/app/config \
         --restart unless-stopped \
@@ -247,7 +247,7 @@ install_from_config() {
         -e API_PORT=${API_PORT} \
         -e FILE_SERVER_PORT=${FILE_PORT} \
         -v ${DIST_PATH}:/app/dist \
-        -v ${ZTNCUI_PATH}:/app/ztncui \
+        -v ${UI_PATH}:/app/zerotier-ui \
         -v ${ZEROTIER_PATH}/one:/var/lib/zerotier-one \
         -v ${CONFIG_PATH}:/app/config \
         --restart unless-stopped \
@@ -331,7 +331,7 @@ uninstall() {
 }
 
 resetpwd() {
-    docker exec -it ${CONTAINER_NAME} sh -c 'cp /app/ztncui/src/etc/default.passwd /app/ztncui/src/etc/passwd'
+    docker exec -it ${CONTAINER_NAME} sh -c 'cp /app/zerotier-ui/etc/default.passwd /app/zerotier-ui/etc/passwd'
     if [ $? -ne 0 ]; then
         echo "重置密码失败"
         exit 1
