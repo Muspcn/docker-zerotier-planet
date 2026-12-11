@@ -48,19 +48,23 @@ RUN set -x\
     && mv mkworld /var/lib/zerotier-one\
     && echo "mkworld build success!"
 
-# make zerotier-ui（替换原 ztncui；不再需要 argon2 原生编译）
-ARG UI_REPO=https://github.com/Muspcn/zerotier-ui.git
-ARG UI_REF=main
+# 获取 zerotier-ui 预编译产物（由 zerotier-ui 仓库的 release.yml 构建发布）
+# UI_VERSION=latest 取最新 release；也可指定具体 tag（如 v0.1.0）
+ARG UI_VERSION=latest
+ARG UI_REPO_API=https://api.github.com/repos/Muspcn/zerotier-ui/releases
 RUN set -x \
-    && git clone --depth 1 -b ${UI_REF} ${UI_REPO} /app/zerotier-ui \
-    && cd /app/zerotier-ui \
-    && npm install --no-audit --no-fund \
-    && npm run build \
-    && echo "ui frontend built" \
-    && rm -rf node_modules \
-    && cd server \
-    && npm install --omit=dev --no-audit --no-fund \
-    && echo "ui server deps installed"
+    && mkdir -p /app/zerotier-ui \
+    && if [ "$UI_VERSION" = "latest" ]; then \
+         ASSET_URL=$(curl -fsSL "$UI_REPO_API/latest" | jq -r '.assets[] | select(.name | endswith(".tar.gz")) | .browser_download_url' | head -n 1); \
+       else \
+         ASSET_URL=$(curl -fsSL "$UI_REPO_API/tags/$UI_VERSION" | jq -r '.assets[] | select(.name | endswith(".tar.gz")) | .browser_download_url' | head -n 1); \
+       fi \
+    && echo "UI asset: $ASSET_URL" \
+    && [ -n "$ASSET_URL" ] \
+    && curl -fsSL "$ASSET_URL" -o /tmp/zerotier-ui.tar.gz \
+    && tar xzf /tmp/zerotier-ui.tar.gz -C /app/zerotier-ui \
+    && rm -f /tmp/zerotier-ui.tar.gz \
+    && echo "zerotier-ui ready"
 
 FROM alpine:3.14
 
