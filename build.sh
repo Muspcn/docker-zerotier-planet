@@ -11,7 +11,7 @@ set -e
 
 USER=zerotier
 REPO=ZeroTierOne
-DOCKER_IMAGE="${DOCKER_IMAGE:-muspcn/zerotier-planet}"
+DOCKER_IMAGE="${DOCKER_IMAGE:-qisenm/zerotier-planet}"
 UI_VERSION="${UI_VERSION:-latest}"
 PLATFORMS="${PLATFORMS:-linux/amd64}"
 FORCE_BUILD="${FORCE_BUILD:-0}"

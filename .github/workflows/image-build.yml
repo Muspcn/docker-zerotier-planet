@@ -38,8 +38,8 @@ jobs:
           push: true
           platforms: linux/amd64
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/zerotier-planet:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/zerotier-planet:${{ steps.get_tag.outputs.latest_tag }}
+            qisenm/zerotier-planet:latest
+            qisenm/zerotier-planet:${{ steps.get_tag.outputs.latest_tag }}
           build-args: |
             TAG=${{ steps.get_tag.outputs.latest_tag }}
             UI_VERSION=latest
