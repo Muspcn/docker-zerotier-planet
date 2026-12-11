@@ -9,10 +9,10 @@ ADD ./patch/entrypoint.sh /app/entrypoint.sh
 ADD ./patch/http_server.js /app/http_server.js
 ADD ./patch/mkworld_custom.cpp /app/patch/mkworld_custom.cpp
 
-# init tool（xz 用于解包 Node）
+# init tool
 RUN set -x\
     && apk update\
-    && apk add --no-cache git python3 make g++ linux-headers curl pkgconfig openssl-dev jq build-base gcc cmake go xz \
+    && apk add --no-cache git python3 make g++ linux-headers curl pkgconfig openssl-dev jq build-base gcc cmake go \
     && echo "env prepare success!"
 
 # make zerotier-one（保持原有逻辑）
@@ -77,10 +77,10 @@ ENV TZ=Asia/Shanghai
 ARG NODE_VERSION=v20.19.0
 RUN set -x \
     && apk update \
-    && apk add --no-cache curl jq openssl xz \
-    && curl -fsSL "https://unofficial-builds.nodejs.org/download/release/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64-musl.tar.xz" -o /tmp/node.tar.xz \
-    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
-    && rm -f /tmp/node.tar.xz \
+    && apk add --no-cache curl jq openssl tar \
+    && curl -fsSL "https://unofficial-builds.nodejs.org/download/release/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64-musl.tar.gz" -o /tmp/node.tar.gz \
+    && tar -xzf /tmp/node.tar.gz -C /usr/local --strip-components=1 \
+    && rm -f /tmp/node.tar.gz \
     && node --version \
     && mkdir -p /app/config
 
