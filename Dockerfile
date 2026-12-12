@@ -83,6 +83,11 @@ RUN set -x \
 COPY --from=builder /app/zerotier-ui /bak/zerotier-ui
 COPY --from=builder /var/lib/zerotier-one /bak/zerotier-one
 
+# zerotier-one 在 builder(alpine 3.14 / OpenSSL 1.1) 下编译，需把 1.1 运行库带到运行阶段，
+# 否则在 node:20-alpine(OpenSSL 3) 上会报 libssl.so.1.1 / libcrypto.so.1.1 symbol not found
+COPY --from=builder /lib/libssl.so.1.1 /usr/lib/libssl.so.1.1
+COPY --from=builder /lib/libcrypto.so.1.1 /usr/lib/libcrypto.so.1.1
+
 COPY --from=builder /app/ZeroTierOne/zerotier-one /usr/sbin/zerotier-one
 COPY --from=builder /app/entrypoint.sh /app/entrypoint.sh
 COPY --from=builder /app/http_server.js /app/http_server.js
