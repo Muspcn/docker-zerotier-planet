@@ -3,7 +3,7 @@
 # 构建并推送 docker 镜像（管理界面使用 zerotier-ui 预编译产物）。
 # 支持通过环境变量覆盖：
 #   DOCKER_IMAGE  目标镜像名，默认 muspcn/zerotier-planet
-#   UI_VERSION    zerotier-ui release 版本，默认 latest（也可填 v0.1.0）
+#   UI_VERSION    zerotier-ui release 版本，默认 v0.1.1（也可填 latest 或其他 tag）
 #   PLATFORMS     构建平台，默认 linux/amd64（arm64 需 QEMU）
 #   FORCE_BUILD   设为 1 时跳过版本比较，强制构建
 #
@@ -12,7 +12,7 @@ set -e
 USER=zerotier
 REPO=ZeroTierOne
 DOCKER_IMAGE="${DOCKER_IMAGE:-qisenm/zerotier-planet}"
-UI_VERSION="${UI_VERSION:-latest}"
+UI_VERSION="${UI_VERSION:-v0.1.1}"
 PLATFORMS="${PLATFORMS:-linux/amd64}"
 FORCE_BUILD="${FORCE_BUILD:-0}"
 

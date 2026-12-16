@@ -111,9 +111,21 @@ HTTP_ALL_INTERFACES=true
 NODE_ENV=production
 ZT_ADDR=localhost:${ZT_PORT}
 ZT_TOKEN=${TOKEN}
+ZTUI_PLANET_DIR=/app/dist
 EOF
     chmod 600 ${UI_PATH}/.env
     echo "zerotier-ui configuration successful!"
+}
+
+# 让 UI 后端知道 planet / moon 所在目录；兼容已有卷（旧 .env 缺该变量时补写）
+ensure_planet_dir_env() {
+    if [ ! -f "${UI_PATH}/.env" ]; then
+        return
+    fi
+    if ! grep -q '^ZTUI_PLANET_DIR=' "${UI_PATH}/.env"; then
+        echo "ZTUI_PLANET_DIR=/app/dist" >> "${UI_PATH}/.env"
+        echo "Added ZTUI_PLANET_DIR to ${UI_PATH}/.env"
+    fi
 }
 
 # 检查并初始化 zerotier-ui
@@ -133,6 +145,7 @@ ZT_TOKEN=${TOKEN}
 EOF
             chmod 600 ${UI_PATH}/.env
         fi
+        ensure_planet_dir_env
         echo "$UI_PATH is not empty, starting directly"
     else
         init_ui_data
@@ -142,4 +155,5 @@ EOF
 check_file_server
 check_zerotier
 check_ui
+ensure_planet_dir_env
 start

@@ -41,8 +41,8 @@ RUN set -x\
     && echo "mkworld build success!"
 
 # 获取 zerotier-ui 预编译产物（由 zerotier-ui 仓库的 release.yml 构建发布）
-# UI_VERSION=latest 取最新 release；也可指定具体 tag（如 v0.1.0）
-ARG UI_VERSION=latest
+# UI_VERSION=latest 取最新 release；默认固定为 v0.1.1，也可指定其他 tag
+ARG UI_VERSION=v0.1.1
 ARG UI_REPO_API=https://api.github.com/repos/Muspcn/zerotier-ui/releases
 RUN set -x \
     && mkdir -p /app/zerotier-ui \
